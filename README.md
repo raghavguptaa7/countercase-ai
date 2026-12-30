@@ -25,11 +25,39 @@ python -m uvicorn app:app
 
 Open [the workbench](http://localhost:8000) or [interactive API docs](http://localhost:8000/docs). No database or model account required.
 
+## Choose a challenge
+
+The editor opens in Java. Switch between Java, C++ and Python to keep separate drafts for each challenge until you reload the page.
+
+| Challenge | What to investigate |
+| --- | --- |
+| Shortest subarray | Negative values in sliding windows |
+| Maximum subarray | Empty versus nonempty ranges |
+| Longest exact sum | Repeated prefix sums |
+| Longest increasing run | Equal adjacent values |
+| First occurrence | Left boundaries with duplicates |
+| Last occurrence | Right boundaries with duplicates |
+
 ## Reproduce the first bug
 
 1. Open Shortest subarray with seed 3. Case 12 fails. The reducer drops eight values while preserving the wrong answer.
 2. Click **Use reduced input**. For `[-5, 6]` with target 2, the total reaches only 1. The window never shrinks, so the algorithm misses the valid length-one subarray `[6]`.
-3. Expand **Execution trace** to see the running total. Replace the editor contents with this reference solution and retest.
+3. Expand **Execution trace** and step through the changes to `total`. Try this Java fix and click **Test input**.
+
+```java
+int best = a.length + 1;
+for (int i = 0; i < a.length; i++) {
+    int total = 0;
+    for (int j = i; j < a.length; j++) {
+        total += a[j];
+        if (total >= k) best = Math.min(best, j - i + 1);
+    }
+}
+if (best > a.length) return -1;
+return best;
+```
+
+For the Python equivalent, switch the language selector to Python.
 
 ```python
 best = len(a) + 1
@@ -46,10 +74,12 @@ return best if best <= len(a) else -1
 
 ## Design and limits
 
-React → FastAPI → bounded Python subset interpreter → independent reference solver → single-element deletion reducer → replay trace.
+React → FastAPI → bounded integer interpreter → independent reference solver → single-element deletion reducer → replay trace.
 
 - A seeded run stops at the first mismatch or runtime error. Passing a finite test set does not prove correctness.
 - The reducer preserves wrong answers and holds the target fixed. It finds a case where no individual deletion works, without guaranteeing a global minimum.
-- The editor accepts an integer-only Python function body. See Editor guide in the UI. Loops have a step budget. The trace retains the first 120 assignments.
-- Local explanations for the three built-in examples are written by hand. With a server-side OPENAI_API_KEY, a separate opt-in button sends your code, the problem statement and verified failure to the OpenAI Responses API. API charges may apply. OPENAI_MODEL overrides the default model. Never paste secrets into a solution.
+- Enter a function body with read-only array `a` and target `k`. Python uses its AST parser. Tree-sitter parses Java and C++ into the same restricted instruction set. No submitted code is compiled or run natively.
+- Use one initialized scalar per declaration, indexing, arithmetic, comparisons, conditionals, loops and integer returns. Use `a.length`, `a.size()` or `len(a)` respectively for Java, C++ and Python. Java and C++ division truncates toward zero. The interpreter uses one scope and bounded integers, without native type checking, overflow behavior or unsigned conversions.
+- Each run has a 12,000-step budget per input. The trace retains the first 120 assignments.
+- Local explanations for the six built-in challenges are written by hand. With a server-side OPENAI_API_KEY, requesting a hint or walkthrough sends your code, the problem statement, verified failure and up to 24 initial assignments to the OpenAI Responses API. API charges may apply. OPENAI_MODEL overrides the default model. Never paste secrets into a solution.
 - This is a local development tool. Public deployments need request limits, authentication and resource isolation. No user accounts or persistent submissions in this version.
