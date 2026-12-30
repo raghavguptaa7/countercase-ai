@@ -1,3 +1,4 @@
+from starters import templates
 import os
 from typing import Literal
 import httpx
@@ -11,6 +12,7 @@ app = FastAPI(title='CounterCase AI')
 
 
 class Request(BaseModel):
+    language: Literal['python', 'java', 'cpp'] = 'python'
     problem: Literal['shortest', 'first', 'maximum']
     code: str = Field(max_length=2400)
     seed: int = Field(default=42, ge=0, le=999999)
@@ -22,7 +24,7 @@ class Request(BaseModel):
 @app.get('/api/problems')
 def problems():
     return dict(ai=bool(os.getenv('OPENAI_API_KEY')), items={
-        key: {field: data[field] for field in ('name','spec','tag','code','sample')}
+        key: {field: data[field] for field in ('name','spec','tag','code','sample')} | {'templates': templates(key, data)}
         for key, data in PROBLEMS.items()})
 
 
@@ -37,7 +39,7 @@ def evaluate(req: Request):
             raise HTTPException(400, 'Use a positive target')
     try:
         return check(req.problem, req.code, req.seed, req.count,
-                     (req.a, req.k) if req.a else None)
+                     (req.a, req.k) if req.a else None, req.language)
     except (ValueError, RecursionError, OverflowError) as e:
         raise HTTPException(400, str(e)) from e
 

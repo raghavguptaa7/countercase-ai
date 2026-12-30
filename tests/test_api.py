@@ -34,3 +34,10 @@ class ApiTests(unittest.TestCase):
         r=client.post('/api/explain',json=case)
         self.assertEqual(r.json(),{'hint':'Hint'})
         self.assertIn("'want': 1",mock.call_args.kwargs['json']['input'])
+
+    def test_languages(self):
+        templates = client.get('/api/problems').json()['items']['shortest']['templates']
+        for lang in ('java', 'cpp'):
+            response = client.post('/api/check', json=case | dict(language=lang, code=templates[lang]))
+            self.assertEqual(response.json()['got'], -1)
+        self.assertEqual(client.post('/api/check', json=case | dict(language='bash')).status_code, 422)
