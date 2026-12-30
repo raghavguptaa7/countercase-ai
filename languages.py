@@ -50,7 +50,7 @@ def expression(n):
     if t == "identifier":
         return ast.Name(id=text(n), ctx=ast.Load())
     if t in ("decimal_integer_literal", "number_literal") and re.fullmatch(
-        "0|[1-9][0-9]*", text(n)
+        "-?(0|[1-9][0-9]*)", text(n)
     ):
         return ast.Constant(value=int(text(n)))
     if (

@@ -39,3 +39,18 @@ class TranslationTests(unittest.TestCase):
                     ValueError
                 ):
                     translate(code, language)
+
+
+class StarterTests(unittest.TestCase):
+    def test_matching_failures(self):
+        from engine import check
+        from problems import PROBLEMS
+        from starters import templates
+
+        for key, p in PROBLEMS.items():
+            expected = check(key, p['code'], 3, 200)
+            for lang, code in templates(key, p).items():
+                with self.subTest(key=key, language=lang):
+                    actual = check(key, code, 3, 200, language=lang)
+                    for field in ('a', 'tested', 'got', 'want', 'note'):
+                        self.assertEqual(actual[field], expected[field])

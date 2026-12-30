@@ -1,3 +1,5 @@
+from languages import translate
+from starters import templates
 from random import Random
 from problems import PROBLEMS
 from runner import parse, run
@@ -16,12 +18,12 @@ def cases(key, seed, count):
         yield a, k
 
 
-def check(key, code, seed, count, custom=None):
+def check(key, code, seed, count, custom=None, language='python'):
     problem = PROBLEMS[key]
-    solution = parse(code)
+    solution = parse(code) if language == 'python' else translate(code, language)
 
     def mismatch(a, k):
-        return run(solution, a, k)[0] != problem['oracle'](a, k)[0]
+        return run(solution, a, k, language=language)[0] != problem['oracle'](a, k)[0]
 
     tests = [custom] if custom else cases(key, seed, count)
     for n, (a, k) in enumerate(tests, 1):
@@ -44,8 +46,8 @@ def check(key, code, seed, count, custom=None):
                     a, changed = b, True
                     break
         want, witness = problem['oracle'](a, k)
-        got, trace = run(solution, a, k, True)
-        note = problem['note'] if code.strip() == problem['code'].strip() else (
+        got, trace = run(solution, a, k, True, language)
+        note = problem['note'] if code.strip() == templates(key, problem)[language].strip() else (
             'The highlighted range is a witness from the reference solver.' if witness else
             'The reference solver found no qualifying range.')
         return dict(failed=True, tested=n, original=original, a=a, k=k,

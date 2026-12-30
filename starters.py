@@ -1,0 +1,39 @@
+"""Java starters share their control flow with the C++ examples."""
+
+JAVA = {
+    'shortest': """int left = 0;
+int total = 0;
+int best = a.length + 1;
+for (int right = 0; right < a.length; right++) {
+    total += a[right];
+    while (total >= k) {
+        best = Math.min(best, right - left + 1);
+        total -= a[left];
+        left++;
+    }
+}
+if (best > a.length) return -1;
+return best;""",
+    'first': """int lo = 0;
+int hi = a.length - 1;
+while (lo <= hi) {
+    int mid = (lo + hi) / 2;
+    if (a[mid] == k) return mid;
+    if (a[mid] < k) lo = mid + 1;
+    else hi = mid - 1;
+}
+return -1;""",
+    'maximum': """int best = 0;
+int current = 0;
+for (int i = 0; i < a.length; i++) {
+    current = Math.max(a[i], current + a[i]);
+    best = Math.max(best, current);
+}
+return best;""",
+}
+
+
+def templates(key, problem):
+    java = JAVA[key]
+    cpp = java.replace('a.length', 'a.size()').replace('Math.', 'std::')
+    return dict(python=problem['code'], java=java, cpp=cpp)
