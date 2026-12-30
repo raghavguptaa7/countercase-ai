@@ -36,13 +36,14 @@ def quotient(x, y):
     return -q if (x < 0) != (y < 0) else q
 
 
-def run(body, a, k, record=False, language='python'):
+def run(body, a, k, record=False, language='python', metrics=None):
     ops = OPS if language == 'python' else {
         **OPS, ast.Div: quotient, ast.Mod: lambda x, y: x - quotient(x, y) * y
     }
     env = {'k': k}
     trace = []
-    remaining = 12000
+    budget = 12000
+    remaining = budget
     line = 0
 
     def tick():
@@ -133,3 +134,6 @@ def run(body, a, k, record=False, language='python'):
         return result.args[0], trace
     except (ValueError, IndexError, ArithmeticError, TypeError, RecursionError) as e:
         raise ValueError(f'Line {line}: {e}') from e
+    finally:
+        if metrics is not None:
+            metrics["steps"] = min(budget, budget - remaining)
