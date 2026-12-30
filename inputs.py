@@ -7,6 +7,6 @@ def sample(rng, key, size):
     if key in ('first', 'last'):
         a.sort()
         k = rng.choice(a + [k])
-    elif key in ('profit', 'maximum', 'rising'):
+    elif key in ('alternating', 'profit', 'maximum', 'rising'):
         k = 0
     return a, k

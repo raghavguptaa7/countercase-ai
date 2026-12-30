@@ -348,7 +348,7 @@ function Workbench({ data }) {
                       reset();
                     }}
                   />
-                  {!["profit", "maximum", "rising"].includes(key) && (
+                  {!["alternating", "profit", "maximum", "rising"].includes(key) && (
                     <>
                       k
                       <input
@@ -444,7 +444,7 @@ function Workbench({ data }) {
                         {x}
                       </div>
                     ))}
-                    {!["profit", "maximum", "rising"].includes(key) && (
+                    {!["alternating", "profit", "maximum", "rising"].includes(key) && (
                       <span>k = {out.k}</span>
                     )}
                   </div>

@@ -65,7 +65,32 @@ def atleast(a, k):
     return sum(x >= k for x in a), []
 
 
+def alternating(a, k):
+    best, witness = 1, [0, 0]
+    for i in range(len(a)):
+        for j in range(i+1, len(a)):
+            if a[j] % 2 == a[j-1] % 2:
+                break
+            if j-i+1 > best:
+                best, witness = j-i+1, [i,j]
+    return best, witness
+
+
 PROBLEMS = {
+    'alternating': dict(
+        name='Longest alternating parity run', tag='Dynamic programming',
+        spec='Return the longest nonempty contiguous length with alternating odd and even values. k is unused.',
+        oracle=alternating, sample=([2, 4, 1, 6], 0),
+        note='Resetting to zero after equal parity loses the current value, which can always begin a new run.',
+        code="""length = 1
+best = 1
+for i in range(1, len(a)):
+    if (a[i] % 2 != 0) != (a[i-1] % 2 != 0):
+        length += 1
+    else:
+        length = 0
+    best = max(best, length)
+return best"""),
     'atleast': dict(
         name='Count threshold matches', tag='Linear scan',
         spec='Return the number of values greater than or equal to k.',
