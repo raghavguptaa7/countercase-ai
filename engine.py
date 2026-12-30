@@ -43,7 +43,7 @@ def check(key, code, seed, count, custom=None, language='python'):
         got, trace = run(solution, a, k, True, language)
         note = problem['note'] if code.strip() == templates(key, problem)[language].strip() else (
             'The highlighted range is a witness from the reference solver.' if witness else
-            'The reference solver found no qualifying range.')
+            'Compare the returned value with the independent reference result.')
         return dict(failed=True, tested=n, original=original, a=a, k=k,
                     got=got, want=want, witness=witness, trace=trace, note=note)
     return dict(failed=False, tested=n)

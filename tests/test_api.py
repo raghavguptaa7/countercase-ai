@@ -59,3 +59,6 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.json()['rows']), 4)
         self.assertEqual(client.post('/api/profile', json=case | {'code': 'import os'}).status_code, 400)
+
+    def test_health(self):
+        self.assertEqual(client.get('/api/health').json(), {'status':'ok'})

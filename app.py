@@ -22,6 +22,11 @@ class Request(BaseModel):
     k: StrictInt = 1
 
 
+@app.get('/api/health')
+def health():
+    return {'status': 'ok'}
+
+
 @app.get('/api/problems')
 def problems():
     return dict(ai=bool(os.getenv('OPENAI_API_KEY')), items={
