@@ -54,3 +54,20 @@ class StarterTests(unittest.TestCase):
                     actual = check(key, code, 3, 200, language=lang)
                     for field in ('a', 'tested', 'got', 'want', 'note'):
                         self.assertEqual(actual[field], expected[field])
+
+    def test_corrected_kadane_across_languages(self):
+        from engine import check
+        from problems import PROBLEMS
+        from starters import templates
+
+        for lang, starter in templates("maximum", PROBLEMS["maximum"]).items():
+            fixed = starter.replace("best = 0", "best = a[0]")
+            with self.subTest(language=lang):
+                self.assertEqual(check("maximum", fixed, 42, 500, language=lang),
+                                 {"failed": False, "tested": 500})
+
+    def test_short_circuit_protects_bounds(self):
+        for lang in ("java", "cpp"):
+            for code in ("if (k == 0 || a[2] > 0) return 1; return 0;",
+                         "if (k != 0 && a[2] > 0) return 0; return 1;"):
+                self.assertEqual(run(translate(code, lang), [1], 0, language=lang)[0], 1)
