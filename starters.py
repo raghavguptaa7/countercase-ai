@@ -1,6 +1,13 @@
 """Java starters share their control flow with the C++ examples."""
 
 JAVA = {
+    'profit': """int low = 0;
+int best = 0;
+for (int i = 0; i < a.length; i++) {
+    best = Math.max(best, a[i] - low);
+    low = Math.min(low, a[i]);
+}
+return best;""",
     'rising': """int length = 1;
 int best = 1;
 for (int i = 1; i < a.length; i++) {

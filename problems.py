@@ -52,7 +52,27 @@ def rising(a, k):
     return best, witness
 
 
+def profit(a, k):
+    best, witness = 0, []
+    for i in range(len(a)):
+        for j in range(i+1, len(a)):
+            if a[j] - a[i] > best:
+                best, witness = a[j] - a[i], [i, j]
+    return best, witness
+
+
 PROBLEMS = {
+    'profit': dict(
+        name='Maximum trading gain', tag='Greedy',
+        spec='Return the maximum gain a[j] − a[i] with i < j, or 0 if no gain is possible. k is unused.',
+        oracle=profit, sample=([4, 7, 2, 8], 0),
+        note='The running minimum must come from the array. Starting at zero can invent an earlier price.',
+        code="""low = 0
+best = 0
+for i in range(len(a)):
+    best = max(best, a[i] - low)
+    low = min(low, a[i])
+return best"""),
     'rising': dict(
         name='Longest increasing run', tag='Linear scan',
         spec='Find the longest strictly increasing contiguous length. k is unused.',
