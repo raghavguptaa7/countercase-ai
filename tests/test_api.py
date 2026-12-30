@@ -41,3 +41,15 @@ class ApiTests(unittest.TestCase):
             response = client.post('/api/check', json=case | dict(language=lang, code=templates[lang]))
             self.assertEqual(response.json()['got'], -1)
         self.assertEqual(client.post('/api/check', json=case | dict(language='bash')).status_code, 422)
+
+    @patch.dict(os.environ, {'OPENAI_API_KEY': 'fake'})
+    @patch('app.httpx.post')
+    def test_walkthrough(self, mock):
+        request = case | dict(language='java', code='int x = 7; return x;', mode='walkthrough')
+        mock.return_value.json.return_value = {'output': []}
+        self.assertEqual(client.post('/api/explain', json=request).status_code, 502)
+        payload = mock.call_args.kwargs['json']
+        self.assertIn('Walk through', payload['instructions'])
+        self.assertIn("[1, 'x', 7]", payload['input'])
+        self.assertIn('java subset', payload['input'])
+        self.assertFalse(payload['store'])

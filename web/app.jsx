@@ -23,9 +23,9 @@ function Workbench({data}){
  }
  useEffect(()=>{run()},[key,language])
  function input(a,t){reset();manual(true);setArr(fmt(a));target(t)}
- async function explain(){
+ async function explain(mode){
   loading(true)
-  try{tell((await api('explain',request())).hint)}catch(e){tell(e.message)}finally{loading(false)}
+  try{tell((await api('explain',{...request(),mode})).hint)}catch(e){tell(e.message)}finally{loading(false)}
  }
  return <><header><div><b className="logo"><Braces size={24}/></b><strong>CounterCase <em>AI</em></strong><span className="sep"/>Workbench<small><i/> Local engine</small></div></header>
  <main><div className="intro"><div><label>ALGORITHM LAB</label><h1>Find the breaking case<span>.</span></h1></div>
@@ -44,7 +44,7 @@ function Workbench({data}){
  <div className="cells">{out.a.map((x,i)=><div key={i} className={i>=out.witness[0]&&i<=out.witness[1]?'lit':''}>{x}</div>)}{!['maximum','rising'].includes(key)&&<span>k = {out.k}</span>}</div>
  <div className="answers"><div>Expected<b>{out.want}</b></div><div>Returned<b>{out.got}</b></div></div>
  <div className="actions"><button disabled={busy} onClick={()=>input(out.a,out.k)}><History size={15}/>Use reduced input</button><button onClick={async()=>{try{await navigator.clipboard.writeText(JSON.stringify({a:out.a,k:out.k}));copy(true)}catch{tell('Clipboard unavailable. Use reduced input to select the values.')}}}>{copied?<Check size={15}/>:<Copy size={15}/>} {copied?'Copied':'Copy'}</button></div></div>
- <article><b>Why it fails</b><p>{out.note}</p>{data.ai?<button disabled={busy} onClick={explain}><Sparkles size={15}/>Send code to OpenAI for a hint</button>:<small>Local analysis · AI hints optional</small>}{hint&&<p>{hint}</p>}</article>
+ <article><b>Why it fails</b><p>{out.note}</p>{data.ai?<><small>Send code and trace to OpenAI</small><div className="actions">{['hint','walkthrough'].map(mode=><button key={mode} disabled={busy} onClick={()=>explain(mode)}><Sparkles size={15}/>{mode==='hint'?'Get a hint':'Walk through'}</button>)}</div></>:<small>Local analysis · AI hints optional</small>}{hint&&<p>{hint}</p>}</article>
  <details><summary>Execution trace · {out.trace.length} assignments</summary>{out.trace.map(([line,v,x],i)=><code key={i}>L{line}  {v} = {x}</code>)}</details></>}</section></div>
  <details><summary>Editor guide</summary>Write a function body in the selected language subset using read-only array a and target k. Use integers, scalar assignments, indexing, min, max, if/else, while, for and return. Use a.length in Java, a.size() in C++ or len(a) in Python. Declare one initialized integer at a time in Java and C++. All variables share one scope. No imports, functions, list construction or external access. The highlighted cells mark a valid reference answer. Reduction removes individual elements until no single deletion preserves a wrong answer.</details></main></>
 }
