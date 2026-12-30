@@ -1,6 +1,14 @@
 """Java starters share their control flow with the C++ examples."""
 
 JAVA = {
+    'rising': """int length = 1;
+int best = 1;
+for (int i = 1; i < a.length; i++) {
+    if (a[i] >= a[i-1]) length++;
+    else length = 1;
+    best = Math.max(best, length);
+}
+return best;""",
     'last': """int lo = 0;
 int hi = a.length;
 while (lo < hi) {

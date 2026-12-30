@@ -13,7 +13,7 @@ def cases(key, seed, count):
         if key in ('first', 'last'):
             a.sort()
             k = rng.choice(a + [k])
-        elif key == 'maximum':
+        elif key in ('maximum', 'rising'):
             k = 0
         yield a, k
 

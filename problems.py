@@ -42,7 +42,31 @@ def last(a, k):
     return -1, []
 
 
+def rising(a, k):
+    start, best, witness = 0, 1, [0, 0]
+    for i in range(1, len(a)):
+        if a[i] <= a[i-1]:
+            start = i
+        if i - start + 1 > best:
+            best, witness = i - start + 1, [start, i]
+    return best, witness
+
+
 PROBLEMS = {
+    'rising': dict(
+        name='Longest increasing run', tag='Linear scan',
+        spec='Find the longest strictly increasing contiguous length. k is unused.',
+        oracle=rising, sample=([1, 2, 2, 3], 0),
+        note='Equal neighbors break a strictly increasing run. Reset the length to one on a tie.',
+        code="""length = 1
+best = 1
+for i in range(1, len(a)):
+    if a[i] >= a[i-1]:
+        length += 1
+    else:
+        length = 1
+    best = max(best, length)
+return best"""),
     'last': dict(
         name='Last occurrence', tag='Binary search',
         spec='Return the last index of k in a sorted array, or −1 if missing.',

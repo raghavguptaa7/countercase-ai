@@ -56,3 +56,8 @@ class EngineTests(unittest.TestCase):
         oracle = PROBLEMS['last']['oracle']
         self.assertEqual(oracle([2,2,2],2), (2,[2,2]))
         self.assertEqual(oracle([1,2],4), (-1,[]))
+
+    def test_rising(self):
+        oracle = PROBLEMS['rising']['oracle']
+        self.assertEqual(oracle([1,1,2,3],0), (3,[1,3]))
+        self.assertEqual(oracle([2],0), (1,[0,0]))
