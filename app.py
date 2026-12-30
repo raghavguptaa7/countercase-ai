@@ -13,7 +13,7 @@ app = FastAPI(title='CounterCase AI')
 
 class Request(BaseModel):
     language: Literal['python', 'java', 'cpp'] = 'python'
-    problem: Literal['exact', 'shortest', 'first', 'maximum']
+    problem: Literal['last', 'exact', 'shortest', 'first', 'maximum']
     code: str = Field(max_length=2400)
     seed: int = Field(default=42, ge=0, le=999999)
     count: int = Field(default=200, ge=1, le=500)
@@ -33,7 +33,7 @@ def evaluate(req: Request):
     if req.a is not None:
         if max(map(abs, [*req.a, req.k])) > 100000:
             raise HTTPException(400, 'Values must be between -100000 and 100000')
-        if req.problem == 'first' and sorted(req.a) != req.a:
+        if req.problem in ('first', 'last') and sorted(req.a) != req.a:
             raise HTTPException(400, 'Sort the array first')
         if req.problem == 'shortest' and req.k <= 0:
             raise HTTPException(400, 'Use a positive target')

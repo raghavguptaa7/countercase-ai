@@ -10,7 +10,7 @@ def cases(key, seed, count):
     for _ in range(count):
         a = [rng.randint(-6, 6) for _ in range(rng.randint(1, 10))]
         k = rng.randint(1, 9)
-        if key == 'first':
+        if key in ('first', 'last'):
             a.sort()
             k = rng.choice(a + [k])
         elif key == 'maximum':

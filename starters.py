@@ -1,6 +1,15 @@
 """Java starters share their control flow with the C++ examples."""
 
 JAVA = {
+    'last': """int lo = 0;
+int hi = a.length;
+while (lo < hi) {
+    int mid = (lo + hi) / 2;
+    if (a[mid] < k) lo = mid + 1;
+    else hi = mid;
+}
+if (lo < a.length && a[lo] == k) return lo;
+return -1;""",
     'exact': """for (int i = 0; i < a.length; i++) {
     int total = 0;
     for (int j = i; j < a.length; j++) {

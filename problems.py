@@ -35,7 +35,30 @@ def exact(a, k):
     return best, witness
 
 
+def last(a, k):
+    for i in reversed(range(len(a))):
+        if a[i] == k:
+            return i, [i, i]
+    return -1, []
+
+
 PROBLEMS = {
+    'last': dict(
+        name='Last occurrence', tag='Binary search',
+        spec='Return the last index of k in a sorted array, or −1 if missing.',
+        oracle=last, sample=([1, 2, 2, 2, 4], 2),
+        note='Stopping at the first equal value ignores later duplicates. Save the candidate and search to the right.',
+        code="""lo = 0
+hi = len(a)
+while lo < hi:
+    mid = (lo + hi) // 2
+    if a[mid] < k:
+        lo = mid + 1
+    else:
+        hi = mid
+if lo < len(a) and a[lo] == k:
+    return lo
+return -1"""),
     'exact': dict(
         name='Longest exact sum', tag='Prefix sums',
         spec='Return the longest contiguous length with sum equal to k, or 0 if missing. Negative values are allowed.',
