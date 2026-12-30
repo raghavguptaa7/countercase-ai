@@ -24,7 +24,30 @@ def first(a, k):
     return -1, []
 
 
+def exact(a, k):
+    first = {0: -1}
+    best, witness = 0, []
+    for i, total in enumerate(accumulate(a)):
+        start = first.get(total - k)
+        if start is not None and i - start > best:
+            best, witness = i - start, [start + 1, i]
+        first.setdefault(total, i)
+    return best, witness
+
+
 PROBLEMS = {
+    'exact': dict(
+        name='Longest exact sum', tag='Prefix sums',
+        spec='Return the longest contiguous length with sum equal to k, or 0 if missing. Negative values are allowed.',
+        oracle=exact, sample=([3, -1, 1], 3),
+        note='The first match may be shorter than a later one. Save the best length and keep searching.',
+        code="""for i in range(len(a)):
+    total = 0
+    for j in range(i, len(a)):
+        total += a[j]
+        if total == k:
+            return j - i + 1
+return 0"""),
     'shortest': dict(
         name='Shortest subarray', tag='Sliding window',
         spec='Return the shortest nonempty contiguous length with sum ≥ k, or −1. Values can be negative. k is positive.',

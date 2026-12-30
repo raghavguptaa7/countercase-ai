@@ -1,6 +1,14 @@
 """Java starters share their control flow with the C++ examples."""
 
 JAVA = {
+    'exact': """for (int i = 0; i < a.length; i++) {
+    int total = 0;
+    for (int j = i; j < a.length; j++) {
+        total += a[j];
+        if (total == k) return j - i + 1;
+    }
+}
+return 0;""",
     'shortest': """int left = 0;
 int total = 0;
 int best = a.length + 1;

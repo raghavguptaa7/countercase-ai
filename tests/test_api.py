@@ -11,7 +11,7 @@ case = dict(problem='shortest', code='return -1', a=[-5,6], k=2)
 class ApiTests(unittest.TestCase):
     def test_metadata(self):
         result = client.get('/api/problems').json()
-        self.assertEqual(len(result['items']),3)
+        self.assertEqual(len(result['items']),4)
         self.assertNotIn('oracle', result['items']['first'])
 
     def test_custom(self):

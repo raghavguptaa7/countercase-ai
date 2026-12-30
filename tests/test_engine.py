@@ -46,3 +46,8 @@ class EngineTests(unittest.TestCase):
 
     def test_trace(self):
         self.assertEqual(run(parse('x = a[0]\nreturn x'),[7],0,True),(7,[[1,'x',7]]))
+
+    def test_exact(self):
+        oracle = PROBLEMS['exact']['oracle']
+        self.assertEqual(oracle([3,-1,1],3), (3,[0,2]))
+        self.assertEqual(oracle([1,2],4), (0,[]))
