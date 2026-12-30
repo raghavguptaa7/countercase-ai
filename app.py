@@ -14,7 +14,7 @@ app = FastAPI(title='CounterCase AI')
 
 class Request(BaseModel):
     language: Literal['python', 'java', 'cpp'] = 'python'
-    problem: Literal['profit', 'rising', 'last', 'exact', 'shortest', 'first', 'maximum']
+    problem: Literal['atleast', 'profit', 'rising', 'last', 'exact', 'shortest', 'first', 'maximum']
     code: str = Field(max_length=2400)
     seed: int = Field(default=42, ge=0, le=999999)
     count: int = Field(default=200, ge=1, le=500)

@@ -61,7 +61,21 @@ def profit(a, k):
     return best, witness
 
 
+def atleast(a, k):
+    return sum(x >= k for x in a), []
+
+
 PROBLEMS = {
+    'atleast': dict(
+        name='Count threshold matches', tag='Linear scan',
+        spec='Return the number of values greater than or equal to k.',
+        oracle=atleast, sample=([3, 1, 3, 4], 3),
+        note='Using strict greater-than misses values exactly equal to the threshold.',
+        code="""count = 0
+for i in range(len(a)):
+    if a[i] > k:
+        count += 1
+return count"""),
     'profit': dict(
         name='Maximum trading gain', tag='Greedy',
         spec='Return the maximum gain a[j] − a[i] with i < j, or 0 if no gain is possible. k is unused.',

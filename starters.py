@@ -1,6 +1,11 @@
 """Java starters share their control flow with the C++ examples."""
 
 JAVA = {
+    'atleast': """int count = 0;
+for (int i = 0; i < a.length; i++) {
+    if (a[i] > k) count++;
+}
+return count;""",
     'profit': """int low = 0;
 int best = 0;
 for (int i = 0; i < a.length; i++) {
