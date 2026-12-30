@@ -94,3 +94,15 @@ React → FastAPI → bounded integer interpreter → independent reference solv
 - Each run has a 12,000-step budget per input. The trace retains the first 120 assignments.
 - Local explanations for the nine built-in challenges are written by hand. With a server-side OPENAI_API_KEY, requesting a hint or walkthrough sends your code, the problem statement, verified failure and up to 24 initial assignments to the OpenAI Responses API. API charges may apply. OPENAI_MODEL overrides the default model. Never paste secrets into a solution.
 - This is a local development tool. Public deployments need request limits, authentication and resource isolation. No user accounts or server-side submission storage. The Docker Compose setup is intended for local or trusted use; do not expose the API to the public without authentication and request limits.
+
+## Browser smoke test
+
+With the built application running locally, install Playwright in the development environment and run:
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/browser_smoke.py
+```
+
+Set COUNTERCASE_URL to test a different server, or CHROMIUM_PATH to use an existing Chromium executable. The smoke test uses an isolated browser context.
