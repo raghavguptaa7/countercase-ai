@@ -53,3 +53,9 @@ class ApiTests(unittest.TestCase):
         self.assertIn("[1, 'x', 7]", payload['input'])
         self.assertIn('java subset', payload['input'])
         self.assertFalse(payload['store'])
+
+    def test_profile(self):
+        response = client.post('/api/profile', json=case)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()['rows']), 4)
+        self.assertEqual(client.post('/api/profile', json=case | {'code': 'import os'}).status_code, 400)

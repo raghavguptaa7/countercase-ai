@@ -6,6 +6,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StrictInt
 from engine import check
+from profiler import profile
 from problems import PROBLEMS
 
 app = FastAPI(title='CounterCase AI')
@@ -74,6 +75,14 @@ def explain(req: Explanation):
         return {'hint': hint}
     except (httpx.HTTPError, StopIteration, KeyError, ValueError, TypeError, AttributeError) as e:
         raise HTTPException(502, 'AI unavailable. The verified result is unchanged.') from e
+
+
+@app.post('/api/profile')
+def performance(req: Request):
+    try:
+        return profile(req.problem, req.code, req.seed, req.language)
+    except (ValueError, RecursionError, OverflowError) as e:
+        raise HTTPException(400, str(e)) from e
 
 
 app.mount('/', StaticFiles(directory='static', html=True), name='ui')
