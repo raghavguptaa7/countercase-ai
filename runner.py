@@ -30,7 +30,16 @@ class Result(Exception):
     pass
 
 
-def run(body, a, k, record=False):
+def quotient(x, y):
+    """Truncate toward zero without rounding large integers through float."""
+    q = abs(x) // abs(y)
+    return -q if (x < 0) != (y < 0) else q
+
+
+def run(body, a, k, record=False, language='python'):
+    ops = OPS if language == 'python' else {
+        **OPS, ast.Div: quotient, ast.Mod: lambda x, y: x - quotient(x, y) * y
+    }
     env = {'k': k}
     trace = []
     remaining = 12000
@@ -54,16 +63,19 @@ def run(body, a, k, record=False):
         if isinstance(n, ast.Name) and n.id in env:
             return env[n.id]
         if isinstance(n, ast.Subscript) and isinstance(n.value, ast.Name) and n.value.id == 'a':
-            return a[expr(n.slice)]
+            index = expr(n.slice)
+            if index < 0 and language != 'python':
+                raise IndexError('Negative index')
+            return a[index]
         if isinstance(n, ast.BinOp):
-            return integer(OPS[type(n.op)](expr(n.left), expr(n.right)))
+            return integer(ops[type(n.op)](expr(n.left), expr(n.right)))
         if isinstance(n, ast.UnaryOp):
-            return integer(OPS[type(n.op)](expr(n.operand)))
+            return integer(ops[type(n.op)](expr(n.operand)))
         if isinstance(n, ast.Compare):
             v = expr(n.left)
             for cmp, item in zip(n.ops, n.comparators):
                 w = expr(item)
-                if not OPS[type(cmp)](v, w):
+                if not ops[type(cmp)](v, w):
                     return 0
                 v = w
             return 1
@@ -71,8 +83,8 @@ def run(body, a, k, record=False):
             for item in n.values:
                 v = expr(item)
                 if bool(v) == isinstance(n.op, ast.Or):
-                    return v
-            return v
+                    return v if language == "python" else int(bool(v))
+            return v if language == "python" else int(bool(v))
         if isinstance(n, ast.IfExp):
             return expr(n.body if expr(n.test) else n.orelse)
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name):
@@ -99,7 +111,7 @@ def run(body, a, k, record=False):
             elif isinstance(n, ast.Assign) and len(n.targets) == 1:
                 assign(n.targets[0], expr(n.value))
             elif isinstance(n, ast.AugAssign):
-                assign(n.target, OPS[type(n.op)](expr(n.target), expr(n.value)))
+                assign(n.target, ops[type(n.op)](expr(n.target), expr(n.value)))
             elif isinstance(n, ast.If):
                 block(n.body if expr(n.test) else n.orelse)
             elif isinstance(n, ast.While) and not n.orelse:
