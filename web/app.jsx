@@ -9,6 +9,20 @@ async function api(route,body){
  return x
 }
 const fmt=a=>'['+a.join(', ')+']'
+function Trace({trace,code}){
+ const [step,seek]=state(0)
+ const [line,name,value]=trace[step]
+ const values=new Map(trace.slice(0,step+1).map(([,key,v])=>[key,v]))
+ return <details><summary>Execution trace · {trace.length} assignments{trace.length===120?' (limit reached)':''}</summary>
+ <div className="actions"><button disabled={!step} onClick={()=>seek(step-1)}>Previous</button>
+ <small>{step+1} / {trace.length}</small>
+ <button disabled={step===trace.length-1} onClick={()=>seek(step+1)}>Next</button></div>
+ <input className="scrub" aria-label="Trace step" type="range" min={0} max={trace.length-1} value={step} onChange={e=>seek(+e.target.value)}/>
+ <code>L{line} · {code.split('\n')[line-1]?.trim()}</code>
+ <div className="cells">{Array.from(values,([key,v])=><div key={key} className={name===key?'lit':''}>{key} = {v}</div>)}</div>
+ <details><summary>All assignments</summary>{trace.map(([ln,v,x],i)=><code key={i}>L{ln}  {v} = {x}</code>)}</details>
+ </details>
+}
 function Workbench({data}){
  const [key,select]=state('shortest'),p=data.items[key]
  const [language,switchLanguage]=state("java"),slot=key+":"+language,starter=p.templates[language]
@@ -45,7 +59,7 @@ function Workbench({data}){
  <div className="answers"><div>Expected<b>{out.want}</b></div><div>Returned<b>{out.got}</b></div></div>
  <div className="actions"><button disabled={busy} onClick={()=>input(out.a,out.k)}><History size={15}/>Use reduced input</button><button onClick={async()=>{try{await navigator.clipboard.writeText(JSON.stringify({a:out.a,k:out.k}));copy(true)}catch{tell('Clipboard unavailable. Use reduced input to select the values.')}}}>{copied?<Check size={15}/>:<Copy size={15}/>} {copied?'Copied':'Copy'}</button></div></div>
  <article><b>Why it fails</b><p>{out.note}</p>{data.ai?<><small>Send code and trace to OpenAI</small><div className="actions">{['hint','walkthrough'].map(mode=><button key={mode} disabled={busy} onClick={()=>explain(mode)}><Sparkles size={15}/>{mode==='hint'?'Get a hint':'Walk through'}</button>)}</div></>:<small>Local analysis · AI hints optional</small>}{hint&&<p>{hint}</p>}</article>
- <details><summary>Execution trace · {out.trace.length} assignments</summary>{out.trace.map(([line,v,x],i)=><code key={i}>L{line}  {v} = {x}</code>)}</details></>}</section></div>
+ {out.trace.length>0&&<Trace trace={out.trace} code={code}/>}</>}</section></div>
  <details><summary>Editor guide</summary>Write a function body in the selected language subset using read-only array a and target k. Use integers, scalar assignments, indexing, min, max, if/else, while, for and return. Use a.length in Java, a.size() in C++ or len(a) in Python. Declare one initialized integer at a time in Java and C++. All variables share one scope. No imports, functions, list construction or external access. The highlighted cells mark a valid reference answer. Reduction removes individual elements until no single deletion preserves a wrong answer.</details></main></>
 }
 const root=createRoot(document.getElementById('root'))

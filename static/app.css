@@ -63,3 +63,5 @@ summary{cursor:pointer}
 details[open] summary{margin-bottom:12px}
 main>details{padding:18px 0 38px}
 @media(max-width:800px){.grid{grid-template-columns:1fr}.intro{align-items:start;flex-direction:column}.choose{margin-top:9px}header>div{font-size:0}.sep{display:none}textarea,pre{font-size:12px;padding:0 7px}pre{min-width:32px}.editor{height:278px}.pad,fieldset,article{padding:16px}.actions button{font-size:12px}}
+.scrub{display:block;width:100%;accent-color:var(--lime);padding:0;margin:16px 0}
+details .cells div{font-size:13px;max-width:100%;overflow-wrap:anywhere}
