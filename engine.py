@@ -1,6 +1,7 @@
 from languages import translate
 from starters import templates
 from random import Random
+from inputs import sample
 from problems import PROBLEMS
 from runner import parse, run
 
@@ -8,14 +9,7 @@ from runner import parse, run
 def cases(key, seed, count):
     rng = Random(seed)
     for _ in range(count):
-        a = [rng.randint(-6, 6) for _ in range(rng.randint(1, 10))]
-        k = rng.randint(1, 9)
-        if key in ('first', 'last'):
-            a.sort()
-            k = rng.choice(a + [k])
-        elif key in ('maximum', 'rising'):
-            k = 0
-        yield a, k
+        yield sample(rng, key, rng.randint(1, 10))
 
 
 def check(key, code, seed, count, custom=None, language='python'):

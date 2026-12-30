@@ -1,5 +1,6 @@
 """Compare execution effort at fixed input sizes with reproducible samples."""
 from random import Random
+from inputs import sample
 from statistics import median
 from languages import translate
 from problems import PROBLEMS
@@ -18,11 +19,7 @@ def profile(key, code, seed, language):
         steps = []
         passed = wrong = errors = 0
         for _ in range(SAMPLES):
-            a = [rng.randint(-6, 6) for _ in range(size)]
-            k = rng.randint(1, 9)
-            if key in ('first', 'last'):
-                a.sort()
-                k = rng.choice(a + [k])
+            a, k = sample(rng, key, size)
             metrics = {}
             try:
                 answer, _ = run(body, a, k, language=language, metrics=metrics)
