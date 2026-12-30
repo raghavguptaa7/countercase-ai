@@ -1,0 +1,36 @@
+import os
+import unittest
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+from app import app
+
+client = TestClient(app)
+case = dict(problem='shortest', code='return -1', a=[-5,6], k=2)
+
+
+class ApiTests(unittest.TestCase):
+    def test_metadata(self):
+        result = client.get('/api/problems').json()
+        self.assertEqual(len(result['items']),3)
+        self.assertNotIn('oracle', result['items']['first'])
+
+    def test_custom(self):
+        r = client.post('/api/check',json=case)
+        self.assertEqual(r.json()['want'],1)
+
+    def test_domain(self):
+        for params in [dict(k=0),dict(problem='first',a=[8,1]),dict(a=[]),
+                       dict(a=[1.5]),dict(count=501),dict(a=[0]*25),dict(code='return 1//0')]:
+            self.assertIn(client.post('/api/check',json=case|params).status_code,(400,422))
+
+    @patch.dict(os.environ,{'OPENAI_API_KEY':''})
+    def test_offline(self):
+        self.assertEqual(client.post('/api/explain',json=case).status_code,503)
+
+    @patch.dict(os.environ,{'OPENAI_API_KEY':'fake'})
+    @patch('app.httpx.post')
+    def test_optional_hint(self, mock):
+        mock.return_value.json.return_value={'output':[{'content':[{'type':'output_text','text':'Hint'}]}]}
+        r=client.post('/api/explain',json=case)
+        self.assertEqual(r.json(),{'hint':'Hint'})
+        self.assertIn("'want': 1",mock.call_args.kwargs['json']['input'])
