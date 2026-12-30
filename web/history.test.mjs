@@ -12,7 +12,11 @@ test("history retains newest submissions and caps storage", () => {
 });
 test("persistence, invalid data, and clearing", () => {
   let data;
-  const storage = { getItem: () => data, setItem: (_, value) => data = value, removeItem: () => data = undefined };
+  const storage = {
+    getItem: () => data,
+    setItem: (_, value) => (data = value),
+    removeItem: () => (data = undefined),
+  };
   const rows = appendHistory([], request, result, 42);
   assert.ok(saveHistory(storage, rows));
   assert.deepEqual(loadHistory(storage), rows);
@@ -22,7 +26,14 @@ test("persistence, invalid data, and clearing", () => {
   assert.deepEqual(loadHistory(storage), []);
 });
 test("blocked storage is nonfatal", () => {
-  const blocked = { getItem() { throw Error(); }, setItem() { throw Error(); } };
+  const blocked = {
+    getItem() {
+      throw Error();
+    },
+    setItem() {
+      throw Error();
+    },
+  };
   assert.deepEqual(loadHistory(blocked), []);
   assert.equal(saveHistory(blocked, [1]), false);
 });

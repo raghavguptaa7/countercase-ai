@@ -1,4 +1,5 @@
-import React, { useState as state, useEffect } from "react";
+import React, { useState as state, useEffect, useRef } from "react";
+import { appendHistory, loadHistory, saveHistory } from "./history.mjs";
 import { createRoot } from "react-dom/client";
 import {
   Braces,
@@ -109,6 +110,12 @@ function Workbench({ data }) {
     [busy, loading] = state(false),
     [hint, tell] = state(""),
     [copied, copy] = state(false);
+  const [history, setHistory] = state(() => loadHistory(window.localStorage));
+  const [saved, setSaved] = state(true);
+  const restoring = useRef(false);
+  useEffect(() => {
+    setSaved(saveHistory(window.localStorage, history));
+  }, [history]);
   const request = () => ({
     problem: key,
     language,
@@ -122,11 +129,15 @@ function Workbench({ data }) {
     tell("");
     copy(false);
   };
-  async function run() {
+  async function run(record = true) {
     reset();
     loading(true);
     try {
-      result(await api("check", request()));
+      const submitted = request();
+      const response = await api("check", submitted);
+      result(response);
+      if (record)
+        setHistory((rows) => appendHistory(rows, submitted, response));
     } catch (e) {
       fail(
         e instanceof SyntaxError ? "Enter an array like [-5, 6]." : e.message,
@@ -136,8 +147,26 @@ function Workbench({ data }) {
     }
   }
   useEffect(() => {
-    run();
+    if (restoring.current) {
+      restoring.current = false;
+      return;
+    }
+    run(false);
   }, [key, language]);
+  function restore(row) {
+    const r = row.request;
+    if (!data.items[r.problem]) return;
+    restoring.current = key !== r.problem || language !== r.language;
+    reset();
+    select(r.problem);
+    switchLanguage(r.language);
+    edit((d) => ({ ...d, [r.problem + ":" + r.language]: r.code }));
+    setSeed(r.seed);
+    manual(Array.isArray(r.a));
+    setArr(fmt(r.a ?? data.items[r.problem].sample[0]));
+    target(r.k ?? data.items[r.problem].sample[1]);
+    result(row.result);
+  }
   function input(a, t) {
     reset();
     manual(true);
@@ -340,7 +369,7 @@ function Workbench({ data }) {
                   <small>Up to 200 cases</small>
                 </div>
               )}
-              <button className="run" onClick={run}>
+              <button className="run" onClick={() => run()}>
                 <Play size={16} fill="currentColor" />
                 {busy
                   ? "Working…"
@@ -464,6 +493,60 @@ function Workbench({ data }) {
             )}
           </section>
         </div>
+        <section className="history-panel">
+          <div className="bar">
+            <b>Submission history</b>
+            <small>{history.length} saved</small>
+            <button
+              disabled={busy || !history.length}
+              onClick={() => setHistory([])}
+            >
+              Clear
+            </button>
+          </div>
+          <div className="pad">
+            <p>
+              Explicit runs are saved in this browser, including code and
+              inputs.{" "}
+              {saved
+                ? "Up to 30 submissions."
+                : "Storage unavailable; history lasts until reload."}
+            </p>
+            {history.length === 0 ? (
+              <small>No submissions yet. Run a solution to save it.</small>
+            ) : (
+              <div className="history-list">
+                {history.map((row) => (
+                  <div key={row.id} className="history-row">
+                    <div>
+                      <b>
+                        {data.items[row.request.problem]?.name ??
+                          row.request.problem}
+                      </b>
+                      <small>
+                        {row.request.language.toUpperCase()} ·{" "}
+                        {new Date(row.at).toLocaleString()}
+                      </small>
+                    </div>
+                    <span
+                      className={
+                        row.result.failed ? "history-fail" : "history-pass"
+                      }
+                    >
+                      {row.result.failed ? "Wrong answer" : "Passed"}
+                    </span>
+                    <button
+                      disabled={busy || !data.items[row.request.problem]}
+                      onClick={() => restore(row)}
+                    >
+                      Restore
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
         <details>
           <summary>Editor guide</summary>Write a function body in the selected
           language subset using read-only array a and target k. Use integers,

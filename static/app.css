@@ -416,3 +416,42 @@ details .cells div {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
+.history-panel {
+  margin-top: 20px;
+}
+.history-panel .bar small {
+  margin-left: auto;
+}
+.history-panel .bar button {
+  padding: 6px 12px;
+}
+.history-list {
+  display: grid;
+  gap: 8px;
+}
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: var(--line);
+  border-radius: 8px;
+  flex-wrap: wrap;
+}
+.history-row div {
+  flex: 1;
+  min-width: 140px;
+}
+.history-row small {
+  display: block;
+  margin-top: 3px;
+}
+.history-pass {
+  color: var(--lime);
+}
+.history-fail {
+  color: var(--red);
+}
+.history-row button {
+  padding: 6px 12px;
+}
