@@ -11,16 +11,17 @@ async function api(route,body){
 const fmt=a=>'['+a.join(', ')+']'
 function Workbench({data}){
  const [key,select]=state('shortest'),p=data.items[key]
- const [drafts,edit]=state({}),code=drafts[key]??p.code
+ const [language,switchLanguage]=state("java"),slot=key+":"+language,starter=p.templates[language]
+ const [drafts,edit]=state({}),code=drafts[slot]??starter
  const [seed,setSeed]=state(3),[custom,manual]=state(false),[arr,setArr]=state(fmt(p.sample[0])),[k,target]=state(p.sample[1])
  const [out,result]=state(null),[error,fail]=state(''),[busy,loading]=state(false),[hint,tell]=state(''),[copied,copy]=state(false)
- const request=()=>({problem:key,code,seed:+seed,...(custom?{a:JSON.parse(arr),k:+k}:{})})
+ const request=()=>({problem:key,language,code,seed:+seed,...(custom?{a:JSON.parse(arr),k:+k}:{})})
  const reset=()=>{result(null);fail('');tell('');copy(false)}
  async function run(){
   reset(); loading(true)
   try{result(await api('check',request()))}catch(e){fail(e instanceof SyntaxError?'Enter an array like [-5, 6].':e.message)}finally{loading(false)}
  }
- useEffect(()=>{run()},[key])
+ useEffect(()=>{run()},[key,language])
  function input(a,t){reset();manual(true);setArr(fmt(a));target(t)}
  async function explain(){
   loading(true)
@@ -29,9 +30,9 @@ function Workbench({data}){
  return <><header><div><b className="logo"><Braces size={24}/></b><strong>CounterCase <em>AI</em></strong><span className="sep"/>Workbench<small><i/> Local engine</small></div></header>
  <main><div className="intro"><div><label>ALGORITHM LAB</label><h1>Find the breaking case<span>.</span></h1></div>
  <div className="choose"><FlaskConical size={17}/><select aria-label="Challenge" disabled={busy} value={key} onChange={e=>{let v=e.target.value;reset();select(v);manual(false);setArr(fmt(data.items[v].sample[0]));target(data.items[v].sample[1])}}>{Object.entries(data.items).map(([v,p])=><option key={v} value={v}>{p.name}</option>)}</select><ChevronDown size={15}/></div></div>
- <div className="grid"><section><div className="bar"><b>Solution</b><span className="pill">Python subset</span><button disabled={busy} title="Reset code" aria-label="Reset code" onClick={()=>{edit({...drafts,[key]:p.code});reset()}}><RotateCcw size={15}/></button></div>
+ <div className="grid"><section><div className="bar"><b>Solution</b><select aria-label="Language" className="pill" disabled={busy} value={language} onChange={e=>{reset();switchLanguage(e.target.value)}}><option value="java">Java ▾</option><option value="cpp">C++ ▾</option><option value="python">Python ▾</option></select><button disabled={busy} title="Reset code" aria-label="Reset code" onClick={()=>{edit({...drafts,[slot]:starter});reset()}}><RotateCcw size={15}/></button></div>
  <div className="spec"><strong>{p.tag}</strong> {p.spec}</div>
- <div className="editor"><pre aria-hidden="true">{code.split('\n').map((_,i)=>i+1).join('\n')}</pre><textarea aria-label="Solution" spellCheck="false" wrap="off" disabled={busy} value={code} onChange={e=>{edit({...drafts,[key]:e.target.value});reset()}} onScroll={e=>e.target.previousSibling.scrollTop=e.target.scrollTop} onKeyDown={e=>{if(e.key==='Tab'){e.preventDefault();let t=e.target,pos=t.selectionStart;edit({...drafts,[key]:code.slice(0,pos)+'    '+code.slice(t.selectionEnd)});reset();requestAnimationFrame(()=>t.setSelectionRange(pos+4,pos+4))}}}/></div>
+ <div className="editor"><pre aria-hidden="true">{code.split('\n').map((_,i)=>i+1).join('\n')}</pre><textarea aria-label="Solution" spellCheck="false" wrap="off" disabled={busy} value={code} onChange={e=>{edit({...drafts,[slot]:e.target.value});reset()}} onScroll={e=>e.target.previousSibling.scrollTop=e.target.scrollTop} onKeyDown={e=>{if(e.key==='Tab'){e.preventDefault();let t=e.target,pos=t.selectionStart;edit({...drafts,[slot]:code.slice(0,pos)+'    '+code.slice(t.selectionEnd)});reset();requestAnimationFrame(()=>t.setSelectionRange(pos+4,pos+4))}}}/></div>
  <fieldset disabled={busy}><div className="tabs">{['Generated','Custom input'].map((s,i)=><button key={s} className={custom===!!i?'selected':''} onClick={()=>{manual(!!i);reset()}}>{s}</button>)}</div>
  {custom?<div className="config"><input aria-label="Array" value={arr} onChange={e=>{setArr(e.target.value);reset()}}/>{key!=='maximum'&&<>k<input aria-label="Target" type="number" value={k} onChange={e=>{target(e.target.value);reset()}}/></>}</div>:<div className="config">Seed<input aria-label="Seed" type="number" value={seed} onChange={e=>{setSeed(e.target.value);reset()}}/><button aria-label="Random seed" onClick={()=>{setSeed(Math.floor(Math.random()*999999));reset()}}><Shuffle size={15}/></button><small>Up to 200 cases</small></div>}
  <button className="run" onClick={run}><Play size={16} fill="currentColor"/>{busy?'Working…':custom?'Test input':'Find counterexample'}</button></fieldset></section>
@@ -45,7 +46,7 @@ function Workbench({data}){
  <div className="actions"><button disabled={busy} onClick={()=>input(out.a,out.k)}><History size={15}/>Use reduced input</button><button onClick={async()=>{try{await navigator.clipboard.writeText(JSON.stringify({a:out.a,k:out.k}));copy(true)}catch{tell('Clipboard unavailable. Use reduced input to select the values.')}}}>{copied?<Check size={15}/>:<Copy size={15}/>} {copied?'Copied':'Copy'}</button></div></div>
  <article><b>Why it fails</b><p>{out.note}</p>{data.ai?<button disabled={busy} onClick={explain}><Sparkles size={15}/>Send code to OpenAI for a hint</button>:<small>Local analysis · AI hints optional</small>}{hint&&<p>{hint}</p>}</article>
  <details><summary>Execution trace · {out.trace.length} assignments</summary>{out.trace.map(([line,v,x],i)=><code key={i}>L{line}  {v} = {x}</code>)}</details></>}</section></div>
- <details><summary>Editor guide</summary>Write a Python function body using read-only array a and target k. Use integers, scalar assignments, indexing, len(a), min, max, if/else, while, for with range, and return. No imports, functions, list construction or external access. The highlighted cells mark a valid reference answer. Reduction removes individual elements until no single deletion preserves a wrong answer.</details></main></>
+ <details><summary>Editor guide</summary>Write a function body in the selected language subset using read-only array a and target k. Use integers, scalar assignments, indexing, min, max, if/else, while, for and return. Use a.length in Java, a.size() in C++ or len(a) in Python. Declare one initialized integer at a time in Java and C++. All variables share one scope. No imports, functions, list construction or external access. The highlighted cells mark a valid reference answer. Reduction removes individual elements until no single deletion preserves a wrong answer.</details></main></>
 }
 const root=createRoot(document.getElementById('root'))
 api('problems').then(data=>root.render(<Workbench data={data}/>)).catch(()=>root.render(<p>Start the API server and reload.</p>))
