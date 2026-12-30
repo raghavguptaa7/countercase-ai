@@ -113,6 +113,7 @@ function Workbench({ data }) {
   const [history, setHistory] = state(() => loadHistory(window.localStorage));
   const [saved, setSaved] = state(true);
   const restoring = useRef(false);
+  const [profile, setProfile] = state(null);
   useEffect(() => {
     setSaved(saveHistory(window.localStorage, history));
   }, [history]);
@@ -125,6 +126,7 @@ function Workbench({ data }) {
   });
   const reset = () => {
     result(null);
+    setProfile(null);
     fail("");
     tell("");
     copy(false);
@@ -172,6 +174,22 @@ function Workbench({ data }) {
     manual(true);
     setArr(fmt(a));
     target(t);
+  }
+  async function benchmark() {
+    loading(true);
+    try {
+      const response = await api("profile", {
+        problem: key,
+        language,
+        code,
+        seed: +seed,
+      });
+      setProfile(response);
+    } catch (e) {
+      setProfile({ error: e.message });
+    } finally {
+      loading(false);
+    }
   }
   async function explain(mode) {
     loading(true);
@@ -493,6 +511,85 @@ function Workbench({ data }) {
             )}
           </section>
         </div>
+        <section className="history-panel">
+          <div className="bar">
+            <b>Performance analytics</b>
+            <button disabled={busy} onClick={benchmark}>
+              Measure steps
+            </button>
+          </div>
+          <div className="pad">
+            <p>
+              Seeded samples at four array sizes. Counts measure interpreter
+              work and exclude errored runs from step summaries.
+            </p>
+            {profile?.error ? (
+              <p>{profile.error}</p>
+            ) : profile ? (
+              <>
+                <div
+                  className="profile-table"
+                  role="region"
+                  aria-label="Performance results"
+                  tabIndex={0}
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Size</th>
+                        <th>Median steps</th>
+                        <th>Max steps</th>
+                        <th>Passed</th>
+                        <th>Wrong</th>
+                        <th>Errors</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {profile.rows.map((row) => (
+                        <tr key={row.size}>
+                          <td>{row.size}</td>
+                          <td>
+                            {row.median_steps ?? "—"}
+                            <div className="meter">
+                              <span
+                                style={{
+                                  width:
+                                    ((row.median_steps ?? 0) /
+                                      Math.max(
+                                        1,
+                                        ...profile.rows.map(
+                                          (r) => r.median_steps ?? 0,
+                                        ),
+                                      )) *
+                                      100 +
+                                    "%",
+                                }}
+                              />
+                            </div>
+                          </td>
+                          <td>{row.max_steps ?? "—"}</td>
+                          <td>
+                            {row.passed}/{profile.samples}
+                          </td>
+                          <td>{row.wrong}</td>
+                          <td>{row.errors}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <small>
+                  Compare the same language and seed. These measurements do not
+                  prove asymptotic complexity.
+                </small>
+              </>
+            ) : (
+              <small>
+                Measure steps to compare how work grows with input size.
+              </small>
+            )}
+          </div>
+        </section>
         <section className="history-panel">
           <div className="bar">
             <b>Submission history</b>

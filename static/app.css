@@ -455,3 +455,38 @@ details .cells div {
 .history-row button {
   padding: 6px 12px;
 }
+.profile-table {
+  overflow-x: auto;
+  margin: 16px 0;
+}
+.profile-table table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 440px;
+  text-align: left;
+  font-size: 13px;
+}
+.profile-table th,
+.profile-table td {
+  border-bottom: var(--line);
+  padding: 10px;
+}
+.profile-table th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.meter {
+  height: 4px;
+  margin-top: 5px;
+  background: #30383d;
+  border-radius: 4px;
+}
+.meter span {
+  display: block;
+  background: var(--lime);
+  height: 100%;
+  border-radius: 4px;
+}
+.history-panel .bar button {
+  margin-left: auto;
+}
